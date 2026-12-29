@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-CN">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>月夜藏书室</title>
+<style>
+  body { margin: 0; background: #04070a; overflow: hidden; }
+  body > canvas { display: block; width: 100vw; height: 100dvh; object-fit: contain; touch-action: none; }
+  aside {
+    position: fixed; right: 16px; top: 16px; color: #ffe6b2; background: #080b10d9;
+    border: 1px solid #eabc785c; border-radius: 12px; overflow: hidden;
+    font: 14px/1.5 system-ui; max-width: min(290px, 90vw);
+  }
+  button { border: none; background: transparent; color: inherit; cursor: pointer; font: inherit; padding: 9px 14px; width: 100%; }
+  button:hover, button:focus-visible { background: #bd853426; }
+  #tracking { display: block; margin: 0 auto; background: #101820; }
+  #tracking[hidden] { display: none; }
+  #source { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+  #hint { display: block; padding: 5px 12px 10px; text-align: center; white-space: pre-line; }
+  #hint:empty { display: none; }
+  #audioControls {
+    position: fixed; top: 16px; left: 16px; display: flex; align-items: center;
+    color: #ffe6b2; background: #080b10d9; border-radius: 12px; border: 1px solid #eabc785c;
+    overflow: hidden;
+  }
+  #sound { width: 42px; padding: 7px 0; height: 39px; font: 18px Georgia, serif; }
+  #volume { width: 0; margin: 0; opacity: 0; accent-color: #eabc78; transition: width .2s, opacity .2s; }
+  #audioControls:hover #volume, #audioControls:focus-within #volume {
+    width: min(98px, 27vw); opacity: 1; margin-right: 12px;
+  }
+  @media (hover: none) {
+    #audioControls #volume { width: 19vw; opacity: 1; margin-right: 8px; }
+  }
+  output {
+    position: fixed; bottom: 6%; left: 50%; transform: translateX(-50%);
+    color: #ffe6b2; font: 16px serif; letter-spacing: .12em; white-space: nowrap;
+    text-shadow: 0 1px 5px black, 0 0 12px #000;
+  }
+  #rotate, #touchHint { display: none; }
+  body.touch { -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; overscroll-behavior: none; }
+  .touch aside { top: max(8px, env(safe-area-inset-top)); right: max(10px, env(safe-area-inset-right)); }
+  .touch #camera { padding: 9px 12px; min-height: 42px; }
+  .touch #audioControls { left: max(10px, env(safe-area-inset-left)); top: max(8px, env(safe-area-inset-top)); }
+  .touch #sound { height: 42px; width: 44px; }
+  .touch #audioControls #volume { width: min(13vw, 104px); opacity: 1; margin-right: 12px; }
+  .touch #touchHint:not(:empty) {
+    display: block; position: fixed; bottom: max(7px, env(safe-area-inset-bottom));
+    left: 50%; transform: translateX(-50%); pointer-events: none;
+    padding: 5px 16px; color: #ffe3ac; background: #070910cc; border-radius: 22px;
+    font: 14px/1.5 system-ui; white-space: nowrap;
+  }
+  .touch output { bottom: 15%; font-size: 14px; }
+  .portrait #rotate {
+    display: grid; position: fixed; inset: 0; place-content: center; justify-items: center;
+    background: radial-gradient(ellipse at center, #102339, #03070d 74%);
+    color: #ffe4ad; font: 19px/1.7 serif; letter-spacing: .1em;
+  }
+  #rotate::before {
+    content: ""; width: 72px; height: 40px; border: 2px solid #f6ce85;
+    border-radius: 8px; margin-bottom: 24px; box-shadow: 0 0 22px #ffb23d35;
+    animation: tilt 2.8s ease-in-out infinite;
+  }
+  @keyframes tilt { 0%, 15% { transform: rotate(90deg) } 60%, 100% { transform: rotate(0) } }
+  @media (prefers-reduced-motion: reduce) { #rotate::before { animation: none; } }
+</style>
+<canvas width="1672" height="941" aria-label="月夜藏书室。左挥开书，上挥召唤魔杖，也可依次按空格开书、召唤、合书。手指指向控制杖尖，移动手掌控制位置和远近，食指画圈或按 R 自转。握拳后张开五指或按 G 触发祝福。左键移动，滚轮转向，右键横拖自转、竖拖俯仰。点击书页合书，按 C 切换摄像头，按 F 全屏。"></canvas>
+<video id="source" muted playsinline autoplay aria-hidden="true"></video>
+<div id="audioControls" role="group" aria-label="音量控制">
+  <button id="sound" type="button" title="开启声音" aria-label="开启声音" aria-pressed="false">♫</button>
+  <input id="volume" type="range" min="0" max="100" value="55" aria-label="总音量" title="总音量 · + / −">
+</div>
+<aside>
+  <button type="button" id="camera">开启挥手识别 · C</button>
+  <canvas hidden id="tracking" width="172" height="104" aria-label="手部关键点"></canvas>
+  <span id="hint" role="status"></span>
+</aside>
+<output role="status"></output>
+<div id="touchHint" role="status"></div>
+<div id="rotate" role="status">请将设备横过来继续</div>
+<script src="wand.js"></script>
+<script src="finale.js"></script>
+<script src="touch.js"></script>
+<script src="sound.js"></script>
+<script src="scene.js"></script>
+<script src="camera.js"></script>
+</html>
