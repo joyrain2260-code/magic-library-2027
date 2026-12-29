@@ -18,6 +18,14 @@
   #source { position: fixed; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
   #hint { display: block; padding: 5px 12px 10px; text-align: center; white-space: pre-line; }
   #hint:empty { display: none; }
+  #visits {
+    position: fixed; left: 16px; bottom: 16px; pointer-events: none;
+    color: #ebcd91; background: #080b10ba; border: 1px solid #eabc783d;
+    border-radius: 18px; padding: 5px 12px; font: 13px/1.5 system-ui;
+  }
+  #visits b { color: #ffedbd; font: 16px Georgia, serif; font-variant-numeric: tabular-nums; }
+  #visits::before { content: '✧'; margin-right: 7px; color: #ffc568; }
+  :fullscreen #visits { display: none; }
   #audioControls {
     position: fixed; top: 16px; left: 16px; display: flex; align-items: center;
     color: #ffe6b2; background: #080b10d9; border-radius: 12px; border: 1px solid #eabc785c;
@@ -49,6 +57,34 @@
   <span id="hint" role="status"></span>
 </aside>
 <output role="status">正在加载藏书室…</output>
+<div hidden id="visits" role="status">累计访问 <b></b> 次</div>
+<script>
+  // Count the published project only. All shared link variants use one page key.
+  const homepage = 'https://joyrain2260-code.github.io/magic-library-2027/'
+  if (location.href.startsWith(homepage)) {
+    const counter = document.querySelector('#visits')
+    const controller = new AbortController()
+    const timeout = setTimeout(() => controller.abort(), 8000)
+    fetch('https://events.vercount.one/api/v2/log', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      credentials: 'omit',
+      referrerPolicy: 'origin',
+      body: JSON.stringify({ url: homepage, isNewUv: false }),
+      signal: controller.signal
+    }).then(async response => {
+      if (!response.ok) return
+      const result = await response.json()
+      if (result.status === 'error') return
+      const count = Number((result.data ?? result).page_pv)
+      if (!Number.isSafeInteger(count) || count < 1) return
+      counter.querySelector('b').textContent = count.toLocaleString('zh-CN')
+      counter.hidden = false
+    }).catch(() => {
+      // Counting is optional. Never interrupt the scene or retry a recorded visit.
+    }).finally(() => clearTimeout(timeout))
+  }
+</script>
 <script src="wand.js"></script>
 <script src="finale.js"></script>
 <script src="sound.js"></script>
