@@ -260,11 +260,6 @@ function detectSwipe(points, now, joints) {
 
 function track(now) {
   if (!session || !detector) return
-  if (touchPlay.paused) {
-    session.lastFrame = now
-    frameRequest = requestAnimationFrame(track)
-    return
-  }
   if (!document.hidden && video.readyState >= 2 && video.currentTime !== lastVideoTime) {
     lastVideoTime = video.currentTime
     session.lastFrame = now
@@ -385,5 +380,5 @@ document.addEventListener('visibilitychange', () => {
 button.onclick = toggleCamera
 window.addEventListener('pagehide', () => stopCamera())
 window.addEventListener('keydown', event => {
-  if (!touchPlay.paused && event.code === 'KeyC' && !event.repeat) toggleCamera()
+  if (event.code === 'KeyC' && !event.repeat) toggleCamera()
 })

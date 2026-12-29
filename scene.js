@@ -168,11 +168,6 @@ async function start() {
   let previous = performance.now()
   ready = true
   function render(now) {
-    if (touchPlay.paused) {
-      previous = now
-      requestAnimationFrame(render)
-      return
-    }
     const dt = Math.min(80, now - previous)
     previous = now
     if (!wand.rise) {
@@ -190,12 +185,12 @@ async function start() {
     soundtrack.update(time, dt)
     illuminate(134, 255, 28, 9, time)
     illuminate(1544, 254, 28, 10, time)
-    touchPlay.render(now)
     requestAnimationFrame(render)
   }
   requestAnimationFrame(render)
 }
 
+let press
 function scenePoint(event) {
   const scale = Math.min(canvas.clientWidth / canvas.width, canvas.clientHeight / canvas.height)
   return {
@@ -204,8 +199,6 @@ function scenePoint(event) {
   }
 }
 canvas.onpointerdown = event => {
-  if (touchPlay.paused) return
-  if (event.pointerType !== 'mouse') return touchPlay.down(event)
   if (!event.isPrimary) return
   canvas.setPointerCapture(event.pointerId)
   press = { ...scenePoint(event), moving: wand.floating || finale.complete, waiting: wand.waiting, dragged: false }
@@ -217,7 +210,6 @@ canvas.onpointerdown = event => {
   }
 }
 canvas.onpointermove = event => {
-  if (event.pointerType !== 'mouse') return touchPlay.move(event)
   if (!press || !event.isPrimary) return
   const point = scenePoint(event)
   const dx = point.x - press.x
@@ -239,7 +231,6 @@ canvas.onpointermove = event => {
   }
 }
 canvas.onpointerup = event => {
-  if (event.pointerType !== 'mouse') return touchPlay.up(event)
   if (!press || !event.isPrimary) return
   const { x, y, moving, dragged } = press
   if ((moving || press.waiting) && !press.rotate && !dragged && x > 420 && x < 1225 &&
@@ -255,13 +246,8 @@ canvas.onwheel = event => {
   wand.release()
   wand.angle += Math.sign(event.deltaY) * Math.PI / 18
 }
-canvas.onpointercancel = () => touchPlay.cancel()
-canvas.onlostpointercapture = event => {
-  if (event.pointerType === 'mouse') press = null
-  else if (press?.id === event.pointerId) touchPlay.cancel()
-}
+canvas.onlostpointercapture = () => press = null
 window.addEventListener('keydown', event => {
-  if (touchPlay.paused) return
   if (event.code === 'Space' && (event.target === document.querySelector('#sound') ||
       event.target === document.querySelector('#volume'))) return
   if (event.repeat) return

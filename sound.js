@@ -38,7 +38,7 @@ const soundtrack = (() => {
   }
 
   async function unlock() {
-    if (unlocked || loading || touchPlay.paused) return
+    if (unlocked || loading) return
     loading = true
     try {
       if (!localFiles) {
@@ -79,12 +79,8 @@ const soundtrack = (() => {
     unlock()
     changeVolume(slider.value)
   }
-  // Touch activation is granted on release, including on mobile Safari.
   window.addEventListener('pointerdown', e => {
-    if (e.pointerType === 'mouse' && !e.target.closest('#audioControls')) unlock()
-  }, true)
-  window.addEventListener('pointerup', e => {
-    if (e.pointerType !== 'mouse' && !e.target.closest('#audioControls')) unlock()
+    if (!e.target.closest('#audioControls')) unlock()
   }, true)
   window.addEventListener('keydown', e => {
     if (e.ctrlKey || e.metaKey || e.altKey) return
@@ -235,18 +231,15 @@ const soundtrack = (() => {
     mixVoices(dt)
   }
 
-  function syncPlayback() {
+  document.addEventListener('visibilitychange', () => {
     previous = null
-    const paused = document.hidden || touchPlay.paused
-    if (paused) context?.suspend()
+    if (document.hidden) context?.suspend()
     else if (unlocked) context?.resume()
     for (const v of voices) {
       if (!v.media) continue
-      if (paused) v.media.pause()
+      if (document.hidden) v.media.pause()
       else v.media.play().catch(() => voices.delete(v))
     }
-  }
-  document.addEventListener('visibilitychange', syncPlayback)
-  document.addEventListener('libraryorientation', syncPlayback)
+  })
   return { update }
 })()
