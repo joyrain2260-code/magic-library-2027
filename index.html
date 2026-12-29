@@ -20,11 +20,9 @@
   #hint:empty { display: none; }
   #visits {
     position: fixed; left: 16px; bottom: 16px; pointer-events: none;
-    color: #ebcd91; background: #080b10ba; border: 1px solid #eabc783d;
-    border-radius: 18px; padding: 5px 12px; font: 13px/1.5 system-ui;
+    color: #cbbba699; font: 14px/1.4 Georgia, serif;
+    font-variant-numeric: tabular-nums;
   }
-  #visits b { color: #ffedbd; font: 16px Georgia, serif; font-variant-numeric: tabular-nums; }
-  #visits::before { content: '✧'; margin-right: 7px; color: #ffc568; }
   :fullscreen #visits { display: none; }
   #audioControls {
     position: fixed; top: 16px; left: 16px; display: flex; align-items: center;
@@ -57,7 +55,7 @@
   <span id="hint" role="status"></span>
 </aside>
 <output role="status">正在加载藏书室…</output>
-<div hidden id="visits" role="status">累计访问 <b></b> 次</div>
+<div hidden id="visits" role="status" aria-label="访问次数"></div>
 <script>
   // Count the published project only. All shared link variants use one page key.
   const homepage = 'https://joyrain2260-code.github.io/magic-library-2027/'
@@ -78,7 +76,7 @@
       if (result.status === 'error') return
       const count = Number((result.data ?? result).page_pv)
       if (!Number.isSafeInteger(count) || count < 1) return
-      counter.querySelector('b').textContent = count.toLocaleString('zh-CN')
+      counter.textContent = count.toLocaleString('zh-CN')
       counter.hidden = false
     }).catch(() => {
       // Counting is optional. Never interrupt the scene or retry a recorded visit.
