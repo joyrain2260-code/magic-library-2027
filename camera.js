@@ -346,7 +346,7 @@ async function toggleCamera() {
       '摄像头已连接，但没有画面。请检查隐私挡板或关闭占用摄像头的应用后重试。')
     await video.play()
     if (session !== attempt) return
-    stage(attempt, '关闭摄像头 · C', '已收到画面 · 正在加载手部识别', 25000,
+    stage(attempt, '关闭摄像头 · C', '首次加载手部识别约 23 MB，载入后请举手。\n也可以先按空格开书。', 120000,
       '手部模型加载超时，请重新开启识别')
     const tracker = await loadTracker()
     if (session !== attempt) {

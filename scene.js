@@ -12,7 +12,13 @@ function notify(message) {
 async function load(name) {
   const image = new Image()
   image.src = 'assets/' + name
-  await image.decode()
+  try {
+    await image.decode()
+  } catch {
+    await new Promise(resolve => setTimeout(resolve, 1200))
+    image.src = 'assets/' + name + '?retry=1'
+    await image.decode()
+  }
   return image
 }
 
@@ -166,6 +172,7 @@ async function start() {
   const { layer, backing } = stageRoom(room, aisle, shelf)
   const book = { shelf: backing, cover, left, right }
   let previous = performance.now()
+  statusLine.textContent = ''
   ready = true
   function render(now) {
     const dt = Math.min(80, now - previous)
@@ -262,4 +269,6 @@ window.addEventListener('keydown', event => {
     else document.documentElement.requestFullscreen().catch(() => notify('请按 F11 进入全屏'))
   }
 })
-start().catch(() => notify('场景加载失败，请检查 assets 文件夹'))
+start().catch(() => {
+  statusLine.textContent = '场景加载中断，请刷新页面重试'
+})
